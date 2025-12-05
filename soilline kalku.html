@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Interpolasi Linear</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body { background: #f4f6f9; }
+        .card { border-radius: 12px; box-shadow:0px 4px 15px rgba(0,0,0,0.1); }
+        .footer-text { text-align:center;margin-top:20px;font-size:0.8rem;color:#555; }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+    <div class="col-md-6 mx-auto">
+        <div class="card p-4">
+            <h3 class="text-center mb-4">📈 Kalkulator Interpolasi Linear</h3>
+
+            <div class="mb-3">
+                <label class="form-label">Tahun 1 (x1)</label>
+                <input id="x1" type="number" class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Harga Tahun 1 (y1)</label>
+                <input id="y1" type="text" class="form-control" placeholder="contoh: 3100000">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Tahun 2 (x2)</label>
+                <input id="x2" type="number" class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Harga Tahun 2 (y2)</label>
+                <input id="y2" type="text" class="form-control" placeholder="contoh: 5000000">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Tahun Dicari (x)</label>
+                <input id="x" type="number" class="form-control">
+            </div>
+
+            <button onclick="hitung()" class="btn btn-primary w-100">Hitung</button>
+
+            <h4 id="hasil" class="text-center mt-4"></h4>
+
+            <!-- Grafik -->
+            <canvas id="grafik" class="mt-4"></canvas>
+        </div>
+    </div>
+</div>
+
+<p class="footer-text">Created for Project Metode Numerik 🧠</p>
+
+<script>
+let chart; 
+
+function bersihkanAngka(str) {
+    return parseFloat(str.replace(/[^0-9]/g, ''));
+}
+
+function hitung() {
+    let x1 = parseFloat(document.getElementById('x1').value);
+    let y1 = bersihkanAngka(document.getElementById('y1').value);
+    let x2 = parseFloat(document.getElementById('x2').value);
+    let y2 = bersihkanAngka(document.getElementById('y2').value);
+    let x = parseFloat(document.getElementById('x').value);
+
+    if (isNaN(x1) || isNaN(y1) || isNaN(x2) || isNaN(y2) || isNaN(x)) {
+        document.getElementById('hasil').innerHTML = `<span class="text-danger">⚠ Masukkan semua data!</span>`;
+        return;
+    }
+
+    let hasil = y1 + ((x - x1) * (y2 - y1) / (x2 - x1));
+
+    document.getElementById('hasil').innerHTML = `<strong>💡 Perkiraan harga tahun ${x} = Rp ${hasil.toLocaleString("id-ID")}</strong>`;
+
+    // Update Grafik
+    let labels = [x1, x, x2];
+    let data = [y1, hasil, y2];
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(document.getElementById('grafik'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Harga Tanah (Interpolasi)',
+                data: data,
+                borderWidth: 3,
+                tension: 0.3,
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    ticks: { callback: value => "Rp " + value.toLocaleString("id-ID") }
+                }
+            }
+        }
+    });
+}
+</script>
+
+</body>
+</html>
